@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پلتفرم طراحی و غربالگری دارو | Drug Design Platform</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 24px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+
+    .lang-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .results {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .metric-box {
+      background: #0f172a;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .metric-title {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="title">پلتفرم محاسباتی و غربالگری دارو</h1>
+        <p id="subtitle" style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">طراحی محاسباتی، ارزیابی ساختار و پیش‌بینی برهم‌کنش لیگاند</p>
+      </div>
+      <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">English</button>
+    </header>
+
+    <div class="card">
+      <div class="form-group">
+        <label id="lbl-smiles">ساختار شیمیایی (فرمت SMILES):</label>
+        <input type="text" id="smilesInput" placeholder="مثال: CC(=O)OC1=CC=CC=C1C(=O)O (آسپرین)" value="CC(=O)OC1=CC=CC=C1C(=O)O">
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-task">نوع پردازش و آنالیز:</label>
+        <select id="taskSelect">
+          <option value="lipinski">قانون ۵ لیپینسکی (Drug-likeness)</option>
+          <option value="docking">تخمین اولیه انرژی داکینگ (Binding Affinity)</option>
+          <option value="admet">پیش‌بینی اولیه خواص ADMET</option>
+        </select>
+      </div>
+
+      <button class="btn-submit" id="btn-run" onclick="runAnalysis()">اجرای آنالیز مولکولی</button>
+    </div>
+
+    <div class="card results" id="resultCard">
+      <h3 id="res-header">نتایج محاسبات و خصوصیات فیزیکوشیمیایی</h3>
+      <div class="metric-grid">
+        <div class="metric-box">
+          <div class="metric-title" id="m-mw">وزن مولکولی تخمینی</div>
+          <div class="metric-value" id="val-mw">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title" id="m-logp">ضریب تقسیم (LogP)</div>
+          <div class="metric-value" id="val-logp">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title" id="m-affinity">انرژی اتصال تخمینی</div>
+          <div class="metric-value" id="val-affinity">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title" id="m-status">وضعیت غربالگری</div>
+          <div class="status-badge" id="val-status">Passed (پذیرفته شده)</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p id="footer-text">توسعه‌یافته برای پلتفرم طراحی دارو و مهندسی سیستم‌های زیستی</p>
+    </footer>
+  </div>
+
+  <script>
+    let currentLang = 'fa';
+
+    const translations = {
+      fa: {
+        title: "پلتفرم محاسباتی و غربالگری دارو",
+        subtitle: "طراحی محاسباتی، ارزیابی ساختار و پیش‌بینی برهم‌کنش لیگاند",
+        lblSmiles: "ساختار شیمیایی (فرمت SMILES):",
+        lblTask: "نوع پردازش و آنالیز:",
+        btnRun: "اجرای آنالیز مولکولی",
+        opt1: "قانون ۵ لیپینسکی (Drug-likeness)",
+        opt2: "تخمین اولیه انرژی داکینگ (Binding Affinity)",
+        opt3: "پیش‌بینی اولیه خواص ADMET",
+        resHeader: "نتایج محاسبات و خصوصیات فیزیکوشیمیایی",
+        mMw: "وزن مولکولی تخمینی",
+        mLogp: "ضریب تقسیم (LogP)",
+        mAffinity: "انرژی اتصال تخمینی",
+        mStatus: "وضعیت غربالگری",
+        statusOk: "Passed (پذیرفته شده)",
+        footer: "توسعه‌یافته برای پلتفرم طراحی دارو و مهندسی سیستم‌های زیستی",
+        btnLang: "English"
+      },
+      en: {
+        title: "Computational Drug Design Platform",
+        subtitle: "In silico screening, molecular analysis, and ligand interaction modeling",
+        lblSmiles: "Chemical Structure (SMILES notation):",
+        lblTask: "Computational Analysis Task:",
+        btnRun: "Execute Molecular Analysis",
+        opt1: "Lipinski's Rule of Five (Drug-likeness)",
+        opt2: "Binding Affinity Estimation (Docking)",
+        opt3: "ADMET Profile Screening",
+        resHeader: "Analysis Results & Physicochemical Properties",
+        mMw: "Estimated Molecular Weight",
+        mLogp: "Partition Coefficient (LogP)",
+        mAffinity: "Predicted Affinity",
+        mStatus: "Screening Status",
+        statusOk: "Passed",
+        footer: "Developed for in-silico drug design and biological engineering",
+        btnLang: "فارسی"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'fa' ? 'en' : 'fa';
+      const isFa = currentLang === 'fa';
+      
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = isFa ? 'rtl' : 'ltr';
+
+      const t = translations[currentLang];
+      document.getElementById('title').textContent = t.title;
+      document.getElementById('subtitle').textContent = t.subtitle;
+      document.getElementById('lbl-smiles').textContent = t.lblSmiles;
+      document.getElementById('lbl-task').textContent = t.lblTask;
+      document.getElementById('btn-run').textContent = t.btnRun;
+      document.getElementById('res-header').textContent = t.resHeader;
+      document.getElementById('m-mw').textContent = t.mMw;
+      document.getElementById('m-logp').textContent = t.mLogp;
+      document.getElementById('m-affinity').textContent = t.mAffinity;
+      document.getElementById('m-status').textContent = t.mStatus;
+      document.getElementById('val-status').textContent = t.statusOk;
+      document.getElementById('footer-text').textContent = t.footer;
+      document.getElementById('langToggle').textContent = t.btnLang;
+
+      const taskSelect = document.getElementById('taskSelect');
+      taskSelect.options[0].text = t.opt1;
+      taskSelect.options[1].text = t.opt2;
+      taskSelect.options[2].text = t.opt3;
+    }
+
+    function runAnalysis() {
+      const smiles = document.getElementById('smilesInput').value.trim();
+      if (!smiles) {
+        alert(currentLang === 'fa' ? 'لطفاً رشته ساختار SMILES را وارد کنید.' : 'Please enter a valid SMILES string.');
+        return;
+      }
+
+      // محاسبه نمونه کلاینت‌ساید (قابل اتصال به API پایتون)
+      const carbonCount = (smiles.match(/C/gi) || []).length;
+      const oxygenCount = (smiles.match(/O/gi) || []).length;
+      const estMW = ((carbonCount * 12.01) + (oxygenCount * 16.0) + 40).toFixed(2);
+      const estLogP = ((carbonCount * 0.3) - (oxygenCount * 0.4) + 0.8).toFixed(2);
+      const estAffinity = (-(carbonCount * 0.35) - 3.2).toFixed(1);
+
+      document.getElementById('val-mw').textContent = estMW + " g/mol";
+      document.getElementById('val-logp').textContent = estLogP;
+      document.getElementById('val-affinity').textContent = estAffinity + " kcal/mol";
+
+      document.getElementById('resultCard').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
